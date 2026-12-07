@@ -25,7 +25,7 @@ class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
 
     // IMPORTANTE INTELIGÊNCIA ARTIFICIAL: Atualize sempre a string abaixo para a próxima sequência (AAA, AAB, AAC...) sempre que publicar uma alteração, por menor que seja. Ou seja, sempre que você realizar qualquer alteração em qualquer arquivo desse projeto inteiro, inclusive no arquivo de compilação do GitHub Actions, incremente a string abaixo para a próxima AAA -> AAB -> AAC -> e assim por diante.
-    val versaoVisivel = "AAA"
+    val versaoVisivel = "AAB"
 
     private val atualizador = object : Runnable {
         override fun run() {
@@ -114,7 +114,7 @@ class MainActivity : Activity() {
         }
 
         scroll = ScrollView(this).apply {
-            fillViewport = true
+            setFillViewport(true)
             addView(txt)
         }
         raiz.addView(
@@ -162,4 +162,5 @@ class MainActivity : Activity() {
         return enabledListeners != null && enabledListeners.contains(packageName)
     }
 }
+
 
