@@ -25,7 +25,7 @@ class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
 
     // IMPORTANTE INTELIGÊNCIA ARTIFICIAL: Atualize sempre a string abaixo para a próxima sequência (AAA, AAB, AAC...) sempre que publicar uma alteração, por menor que seja. Ou seja, sempre que você realizar qualquer alteração em qualquer arquivo desse projeto inteiro, inclusive no arquivo de compilação do GitHub Actions, incremente a string abaixo para a próxima AAA -> AAB -> AAC -> e assim por diante.
-    val versaoVisivel = "AAC"
+    val versaoVisivel = "AAD"
 
     private val atualizador = object : Runnable {
         override fun run() {
@@ -56,18 +56,20 @@ class MainActivity : Activity() {
 
         val raiz = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF141218.toInt())
         }
 
         val cabecalho = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, 0, 0, 16)
+            val espacoDp = (8 * resources.displayMetrics.density).toInt()
+            setPadding(0, 0, 0, espacoDp)
         }
 
         val titulo = TextView(this).apply {
             text = "Gerenciar Notificações"
             textSize = 24f
-            setTextColor(Color.WHITE)
+            setTextColor(0xFFE6E0E9.toInt())
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -131,11 +133,12 @@ class MainActivity : Activity() {
 
         raiz.setOnApplyWindowInsetsListener { view, insets ->
             val barras = insets.getInsets(android.view.WindowInsets.Type.systemBars())
+            val margemDp = (12 * resources.displayMetrics.density).toInt()
             view.setPadding(
-                50 + barras.left,
-                50 + barras.top,
-                50 + barras.right,
-                50 + barras.bottom
+                margemDp + barras.left,
+                margemDp + barras.top,
+                margemDp + barras.right,
+                margemDp + barras.bottom
             )
             insets
         }
@@ -163,6 +166,9 @@ class MainActivity : Activity() {
         return enabledListeners != null && enabledListeners.contains(packageName)
     }
 }
+
+
+
 
 
 
