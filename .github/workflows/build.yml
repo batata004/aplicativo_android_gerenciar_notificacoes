@@ -1,0 +1,54 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Compilar APK
+        run: gradle :app:assembleRelease
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: INSTALADOR
+          path: app/build/outputs/apk/release/*.apk
+      - name: Publicar APK no release mais recente
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          TITLE="APK mais recente"
+          NOTES="Build atualizado automaticamente pelo GitHub Actions."
+
+          # Cria a release na primeira execução; nas próximas, substitui o APK nela.
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest "$APK" --clobber
+          else
+            # Remove eventual tag solta deixada por uma execução interrompida.
+            git push origin --delete latest || true
+            gh release create latest "$APK" \
+              --title "$TITLE" \
+              --notes "$NOTES" \
+              --target "$GITHUB_SHA"
+          fi
+
