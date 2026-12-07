@@ -25,7 +25,7 @@ class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
 
     // IMPORTANTE INTELIGÊNCIA ARTIFICIAL: Atualize sempre a string abaixo para a próxima sequência (AAA, AAB, AAC...) sempre que publicar uma alteração, por menor que seja. Ou seja, sempre que você realizar qualquer alteração em qualquer arquivo desse projeto inteiro, inclusive no arquivo de compilação do GitHub Actions, incremente a string abaixo para a próxima AAA -> AAB -> AAC -> e assim por diante.
-    val versaoVisivel = "AAB"
+    val versaoVisivel = "AAC"
 
     private val atualizador = object : Runnable {
         override fun run() {
@@ -66,33 +66,34 @@ class MainActivity : Activity() {
 
         val titulo = TextView(this).apply {
             text = "Gerenciar Notificações"
-            textSize = 20f
-            setTextColor(Color.BLACK)
+            textSize = 24f
+            setTextColor(Color.WHITE)
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         cabecalho.addView(titulo)
 
-        val roxo = 0xFF6750A4.toInt()
+        val roxo = 0xFFD0BCFF.toInt()
         val versao = TextView(this).apply {
             text = versaoVisivel
-            textSize = 12f
+            textSize = 11f
             setTextColor(roxo)
             gravity = Gravity.CENTER
-            setPadding(8, 8, 4, 8)
+            setPadding(0, 0, 0, 0)
         }
         cabecalho.addView(versao)
 
         val botaoDownload = TextView(this).apply {
             text = "⬇"
-            textSize = 28f
+            textSize = 22f
             setTextColor(roxo)
             gravity = Gravity.CENTER
             contentDescription = "Baixar APK"
             isClickable = true
             isFocusable = true
-            setPadding(8, 0, 8, 0)
+            setMinimumWidth((48 * resources.displayMetrics.density).toInt())
+            setMinimumHeight((48 * resources.displayMetrics.density).toInt())
             setOnClickListener {
                 val url = "https://github.com/batata004/aplicativo_android_gerenciar_notificacoes/releases/download/latest/app-release.apk?${kotlin.random.Random.nextInt(1, Int.MAX_VALUE)}"
                 try {
@@ -162,5 +163,8 @@ class MainActivity : Activity() {
         return enabledListeners != null && enabledListeners.contains(packageName)
     }
 }
+
+
+
 
 
