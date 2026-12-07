@@ -78,16 +78,28 @@ class NotificationSvc: NotificationListenerService() {
 		c.requestMethod = "GET"
 
 		val codigo = c.responseCode
+		val resposta = try {
+			val stream = if (codigo in 200..299) c.inputStream else c.errorStream
+			stream?.bufferedReader(Charsets.UTF_8)?.use { reader ->
+				val caracteres = CharArray(100)
+				val quantidade = reader.read(caracteres)
+				if (quantidade > 0) String(caracteres, 0, quantidade) else ""
+			} ?: ""
+		} catch (_: Exception) {
+			""
+		}.replace('\r', ' ').replace('\n', ' ')
 
+		val data = SimpleDateFormat("yyyy/MM/dd HH:mm:ss", Locale.getDefault()).format(Date())
 		arquivo.appendText(
-			 "\n\n\n${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())} HTTP $codigo URL=$u\n"
+			"\n\nData: $data\nURL: $u\nStatus: $codigo\nResposta: $resposta\n"
 		)
 	
    }
 	catch(e: Exception) {
 
+		val data = SimpleDateFormat("yyyy/MM/dd HH:mm:ss", Locale.getDefault()).format(Date())
 		arquivo.appendText(
-			"${SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())} ERRO ${e.javaClass.simpleName} URL=$u\n"
+			"\n\nData: $data\nURL: $u\nStatus: ERRO ${e.javaClass.simpleName}\nResposta: \n"
 		)
 
 	}
@@ -102,3 +114,4 @@ class NotificationSvc: NotificationListenerService() {
   }
  }
 }
+

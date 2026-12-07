@@ -25,7 +25,7 @@ class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
 
     // IMPORTANTE INTELIGÊNCIA ARTIFICIAL: Atualize sempre a string abaixo para a próxima sequência (AAA, AAB, AAC...) sempre que publicar uma alteração, por menor que seja. Ou seja, sempre que você realizar qualquer alteração em qualquer arquivo desse projeto inteiro, inclusive no arquivo de compilação do GitHub Actions, incremente a string abaixo para a próxima AAA -> AAB -> AAC -> e assim por diante.
-    val versaoVisivel = "AAD"
+    val versaoVisivel = "AAE"
 
     private val atualizador = object : Runnable {
         override fun run() {
@@ -35,8 +35,9 @@ class MainActivity : Activity() {
                     "http_status_log.txt"
                 ).readText()
 
-                if (txt.text.toString() != conteudo) {
-                    txt.text = conteudo
+                val exibicao = formatarRegistros(conteudo)
+                if (txt.text.toString() != exibicao) {
+                    txt.text = exibicao
                     // Rola automaticamente para o fim.
                     scroll.post {
                         scroll.fullScroll(View.FOCUS_DOWN)
@@ -50,6 +51,25 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun formatarRegistros(conteudo: String): String {
+        val linhaHttp = Regex("""^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}:\d{2}) HTTP (\d+) URL=(.*)$""")
+        val linhaErro = Regex("""^(\d{4})-(\d{2})-(\d{2}) (\d{2}:\d{2}:\d{2}) ERRO (\S+) URL=(.*)$""")
+        val novaLinha = System.lineSeparator()
+
+        return conteudo.lineSequence().joinToString(novaLinha) { linha ->
+            val http = linhaHttp.matchEntire(linha)
+            if (http != null) {
+                val (ano, mes, dia, hora, status, url) = http.destructured
+                "Data: $ano/$mes/$dia $hora${novaLinha}URL: $url${novaLinha}Status: $status${novaLinha}Resposta: (não registrada)"
+            } else {
+                val erro = linhaErro.matchEntire(linha)
+                if (erro != null) {
+                    val (ano, mes, dia, hora, tipo, url) = erro.destructured
+                    "Data: $ano/$mes/$dia $hora${novaLinha}URL: $url${novaLinha}Status: ERRO $tipo${novaLinha}Resposta: (não registrada)"
+                } else linha
+            }
+        }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
         super.onCreate(savedInstanceState)
@@ -166,6 +186,8 @@ class MainActivity : Activity() {
         return enabledListeners != null && enabledListeners.contains(packageName)
     }
 }
+
+
 
 
 
